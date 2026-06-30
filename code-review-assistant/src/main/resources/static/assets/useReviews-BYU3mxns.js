@@ -1,0 +1,1 @@
+import{u as r}from"./useQuery-D7k-OIsI.js";import{d as t}from"./card-CB4wZYL7.js";function u(e){return t.getPaginated("/reviews",e)}function i(e){return t.get(`/reviews/${e}`)}function a(e){return r({queryKey:["reviews",e],queryFn:()=>u(e)})}function o(e){return r({queryKey:["review",e],queryFn:()=>i(e),enabled:!!e})}export{a,o as u};

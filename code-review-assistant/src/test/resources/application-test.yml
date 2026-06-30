@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+
+integration:
+  ollama:
+    base-url: http://localhost:19999
+  qdrant:
+    base-url: http://localhost:19999
+  github:
+    api-base-url: http://localhost:19999
+
+async:
+  core-pool-size: 2
+  max-pool-size: 4

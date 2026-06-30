@@ -1,0 +1,29 @@
+# --- Environment ---
+.env
+
+# --- Backend ---
+target/
+*.log
+*.jar
+BOOT-INF/
+META-INF/
+
+# --- Frontend ---
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# --- IDE ---
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# --- Runtime ---
+*.pid
+app.log
+
+# --- OS ---
+.DS_Store
+Thumbs.db

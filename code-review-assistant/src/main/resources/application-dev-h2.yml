@@ -1,0 +1,41 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:code_review_assistant;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    root: INFO
+    com.vishnu.code_review_assistant: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+async:
+  core-pool-size: 2
+  max-pool-size: 5
+
+integration:
+  ollama:
+    base-url: http://localhost:11434
+    model: deepseek-coder:1.3b
+    timeout-seconds: 480
+    num-predict: 4096
+
+  qdrant:
+    base-url: http://localhost:6333
+    enabled: false
+
+  github:
+    token: ${GITHUB_TOKEN:}
+    webhook-secret: ${GITHUB_WEBHOOK_SECRET}
+    validate-webhook-signature: true
+    timeout-seconds: 60

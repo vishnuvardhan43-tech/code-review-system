@@ -1,0 +1,184 @@
+# Application name
+spring:
+  application:
+    name: code-review-assistant
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  # JPA / Hibernate configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+          fetch_size: 50
+        order_inserts: true
+        order_updates: true
+
+  # Jackson JSON configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+  # Multipart / file upload limits
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  # Datasource (base - overridden in profiles)
+  datasource:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-timeout: 20000
+
+# Server configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  tomcat:
+    max-swallow-size: 10MB
+    max-http-form-post-size: 10MB
+    connection-timeout: 30s
+    threads:
+      max: 50
+      min-spare: 5
+
+# Resilience4j configuration
+resilience4j:
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 1s
+        retry-exceptions:
+          - com.vishnu.code_review_assistant.exception.OllamaException
+          - com.vishnu.code_review_assistant.exception.GitHubException
+    instances:
+      ollamaRetry:
+        base-config: default
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - com.vishnu.code_review_assistant.exception.OllamaException
+      githubRetry:
+        base-config: default
+        max-attempts: 3
+        wait-duration: 1s
+        retry-exceptions:
+          - com.vishnu.code_review_assistant.exception.GitHubException
+
+  circuitbreaker:
+    instances:
+      ollamaCircuitBreaker:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      githubCircuitBreaker:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+
+  timelimiter:
+    instances:
+      ollamaTimeLimiter:
+        timeout-duration: 180s
+      githubTimeLimiter:
+        timeout-duration: 60s
+
+# Management / Actuator configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+      status:
+        http-mapping:
+          down: 503
+          DEGRADED: 200
+          DISABLED: 200
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.vishnu.code_review_assistant: DEBUG
+    org.springframework.web: WARN
+    org.hibernate: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Async configuration
+async:
+  core-pool-size: 5
+  max-pool-size: 20
+  queue-capacity: -1
+  thread-name-prefix: code-review-async-
+  keep-alive-seconds: 60
+  await-termination-seconds: 60
+  wait-for-tasks-on-shutdown: true
+
+# Integration defaults (overridden in profiles)
+integration:
+  ollama:
+    base-url: http://localhost:11434
+    model: deepseek-coder:6.7b
+    timeout-seconds: 300
+    connection-timeout-seconds: 10
+    temperature: 0.2
+    top-p: 0.9
+    num-predict: 2048
+    max-retries: 3
+    initial-retry-delay-ms: 1000
+    retry-backoff-multiplier: 2.0
+    stream-responses: false
+
+  qdrant:
+    base-url: http://localhost:6333
+    api-key: ""
+    collection-name: code-reviews
+    vector-dimension: 384
+    timeout-seconds: 30
+    connection-timeout-seconds: 10
+    enabled: true
+    graceful-degradation: true
+    similarity-search-limit: 3
+    similarity-threshold: 0.7
+
+  github:
+    api-base-url: https://api.github.com
+    token: ${GITHUB_TOKEN:}
+    webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
+    timeout-seconds: 30
+    connection-timeout-seconds: 10
+    enable-rate-limit-handling: true
+    max-retries: 3
+    initial-retry-delay-ms: 1000
+    validate-webhook-signature: true
